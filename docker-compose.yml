@@ -1,0 +1,31 @@
+services:
+  proxy-random-pool:
+    build: .
+    image: proxy-random-pool:latest
+    container_name: proxy-random-pool
+    restart: unless-stopped
+    ports:
+      - "1080:1080"        # 轮询代理网关
+      - "8080:8080"        # 管理 API
+      - "10000-19999:10000-19999"  # 动态端口绑定
+    volumes:
+      - ./data:/app/data
+    environment:
+      REFRESH_INTERVAL: "1800"
+      VERIFY_TIMEOUT: "6"
+      VERIFY_CONCURRENCY: "300"
+      BIND_PORT_MIN: "10000"
+      BIND_PORT_MAX: "19999"
+      BIND_TTL: "600"
+      GATEWAY_PORT: "1080"
+      API_PORT: "8080"
+      TEST_URL_HTTP: "http://www.gstatic.com/generate_204"
+      TEST_URL_HTTPS: "https://www.gstatic.com/generate_204"
+      MAX_FAIL_COUNT: "3"
+      GATEWAY_RETRIES: "3"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s

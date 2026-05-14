@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# 运行时数据
+data/proxies.csv
+data/*.csv
+*.log
+
+# 保留 data 目录
+!data/.gitkeep
