@@ -4,12 +4,15 @@ services:
     image: proxy-random-pool:latest
     container_name: proxy-random-pool
     restart: unless-stopped
-    ports:
-      - "1080:1080"        # 轮询代理网关
-      - "8080:8080"        # 管理 API
-      - "10000-19999:10000-19999"  # 动态端口绑定
+    # 直接挂到 Unraid 自带的 br0 macvlan 网络上
+    # 容器拿独立 LAN IP 192.168.5.101，1080/8080/10000-19999 全部直暴露
+    networks:
+      br0:
+        ipv4_address: 192.168.5.101
     volumes:
       - ./data:/app/data
+    dns:
+      - 198.18.0.2
     environment:
       REFRESH_INTERVAL: "1800"
       VERIFY_TIMEOUT: "6"
@@ -29,3 +32,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
+
+networks:
+  br0:
+    external: true   # 用 Unraid 已经创建好的 br0 网络
